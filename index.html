@@ -8,11 +8,37 @@
 
         <h1>Geometry Dash Level Randomizer</h1>
 
-        <!-- Boss Boxes -->
-         <div class="slots" id="slots"></div>
+        <!-- Boxes -->
+        <div class="slots" id="slots"></div>
 
         <button id="roll">Roll</button>
 
+        <button id="filter-toggle" class="hamburger" aria-label="Toggle filters">
+            <span></span><span></span><span></span>
+        </button>
+
+        <div id="filter-panel" class="hidden">
+            <label class="option-wrap">
+                <input type="checkbox" id="roll-song-toggle" checked>
+                Roll a Song
+            </label>
+
+            <p class="filter-note">Only roll checked songs</p>
+            <input id="song-search" type="text" placeholder="Search songs..." autocomplete="off" spellcheck="false">
+            <div class="filter-buttons">
+                <button id="song-select-all">Select All</button>
+                <button id="song-deselect-all">Deselect All</button>
+            </div>
+
+            <label class="option-wrap">
+                <input type="checkbox" id="ng-only-toggle">
+                Only On Newgrounds
+            </label>
+
+            <div id="song-list" class="song-list"></div>
+        </div>
+
+        <script src="songs.js"></script>
         <script src="rolls.js"></script>
         <script src="app.js"></script>
     </body>

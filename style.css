@@ -238,3 +238,52 @@ button:disabled {
 .slots.shaking {
     animation: shake-slots 0.15s;
 }
+
+.slot .song-ng {
+    margin: 0;
+    font-size: 18px;
+    color: #666;
+    font-family: "Courier New", monospace;
+}
+
+#song-search {
+    padding: 8px 12px;
+    background: #222;
+    color: #fff;
+    border: 2px solid #2a2a2a;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+}
+
+#song-search:focus {
+    border-color: #555;
+}
+
+.song-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 40vh;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.song-list label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    cursor: pointer;
+    font-size: 13px;
+    border-radius: 4px;
+}
+
+.song-list label:hover {
+    background: #1c1c1c;
+}
+
+.song-list input[type="checkbox"] {
+    cursor: pointer;
+}

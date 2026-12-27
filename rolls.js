@@ -48,5 +48,10 @@ const categories = [
             { name: "XL", img: "images/length/xl.png"},
             { name: "Plat.", img: "images/length/plat.png"},
         ]
-    }
+    },
+
+    {
+        name: "Song",
+        values: songs, isSong: true,
+    },
 ]
