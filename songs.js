@@ -31,4 +31,6 @@ const songs = [
     { name: "Theory of Everything 2", artist: "dj-Nate", img: "images/songs/theory-of-everything.png", newgroundsid: "790340" },
     { name: "Geometrical Dominator", artist: "Waterflame", img: "images/songs/geometrical-dominator.png", newgroundsid: "641172" },
     { name: "Deadlocked", artist: "F-777", img: "images/songs/deadlocked.png", newgroundsid: "503731" },
+
+    { name: "Madeleine (ft. Loupe)", artist: "Good Kid", img: "images/songs/madelein.png", newgroundsid: "1380231" },
 ]
