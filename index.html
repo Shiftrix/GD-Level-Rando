@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <link rel="stylesheet" href="style.css">
+        <title>The ULTIMATE Boss Rush Rando</title>
+    </head>
+    <body>
+
+        <h1>The <b>ULTIMATE</b> Boss Rush Rando</h1>
+
+        <button id="filter-toggle" class="hamburger" aria-label="Toggle filters">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <div id="filter-panel" class="hidden">
+            <p class="filter-note">Only roll checked games</p>
+            <div id="filter-list"></div>
+            <div class="filter-buttons">
+                <button id="select-all">Select All</button>
+                <button id="deselect-all">Deselect All</button>
+            </div>
+
+            <div></div>
+            
+            <div class="option-toggles">
+                <label class="option-wrap">
+                    <input type="checkbox" id="one-per-game">
+                    One boss per game
+                </label>
+                <label class="option-wrap">
+                    <input type="checkbox" id="allow-dupes">
+                    Allow duplicates
+                </label>
+                <label class="option-wrap">
+                    Bosses:
+                    <input id="boss-count" type="number" min="1" max="10" value="5">
+                </label>
+            </div>
+        </div>
+
+        <!-- Boss Boxes -->
+         <div class="slots" id="slots"></div>
+
+        <button id="roll">Roll</button>
+
+        <script src="bosses.js"></script>
+        <script src="app.js"></script>
+    </body>
+
+</html>
