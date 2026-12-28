@@ -165,3 +165,55 @@ refreshSongPool();
 rollSong = rollSongToggle.checked;
 renderSlots(getActiveCategories().length);
 button.addEventListener("click", roll);
+
+
+// Submit a song or smth
+const submitToggle = document.getElementById("submit-toggle");
+const submitPanel = document.getElementById("submit-panel");
+const songForm = document.getElementById("song-form");
+
+submitToggle.addEventListener("click", () => {
+    // Close filter panel when opening submit panel, to avoid overlap
+    filterPanel.classList.add("hidden");
+    submitPanel.classList.toggle("hidden");
+});
+
+songForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById("sub-name").value.trim();
+    const artist = document.getElementById("sub-artist").value.trim();
+    const ngid = document.getElementById("sub-ngid").value.trim();
+    const cf = document.getElementById("sub-cf").checked;
+
+    if (!name || !artist) {
+        alert("Please fill in song name and artist.");
+        return;
+    }
+
+    const title = `Song submission: ${name} by ${artist}`;
+
+    const body = [
+        `**Song:** ${name}`,
+        `**Artist:** ${artist}`,
+        `**Newgrounds ID:** ${ngid || "(none)"}`,
+        `**Copyright Free:** ${cf ? "Yes" : "No"}`,
+        ``,
+        `**Album Cover:** *(drag & drop image here)*`,
+        ``,
+
+
+        `*Submitted via the GD Level Randomizer form.*`
+    ].join("\n");
+
+    const url = "https://github.com/Shiftrix/GD-Level-Rando/issues/new"
+        + "?title=" + encodeURIComponent(title)
+        + "&body=" + encodeURIComponent(body)
+        + "&labels=song-submission";
+
+    window.open(url, "_blank");
+});
+
+document.getElementById("submit-close").addEventListener("click", () => {
+    submitPanel.classList.add("hidden");
+});

@@ -287,3 +287,83 @@ button:disabled {
 .song-list input[type="checkbox"] {
     cursor: pointer;
 }
+
+#submit-panel {
+    position: fixed;
+    top: 75px;
+    right: 20px;
+    max-height: 70vh;
+    overflow-y: auto;
+    min-width: 340px;
+    background: #161616;
+    border: 2px solid #2a2a2a;
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 15;   /* above filter panel */
+}
+
+#song-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#song-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    color: #aaa;
+}
+
+#song-form input[type="text"] {
+    padding: 6px 10px;
+    background: #222;
+    color: #fff;
+    border: 2px solid #2a2a2a;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+}
+
+#song-form input[type="text"]:focus {
+    border-color: #555;
+}
+
+#song-form .checkbox-row {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+#song-form button[type="submit"] {
+    margin-top: 6px;
+    background: #2a3a4a;
+    border-color: #3a5a6a;
+}
+
+#song-form button[type="submit"]:hover {
+    background: #3a4a5a;
+}
+
+.close-btn {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    background: transparent;
+    border: none;
+    color: #aaa;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px 8px;
+    margin: 0;
+}
+
+.close-btn:hover {
+    color: #fff;
+}

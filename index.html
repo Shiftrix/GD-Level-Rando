@@ -36,6 +36,42 @@
             </label>
 
             <div id="song-list" class="song-list"></div>
+            <hr style="border: 1px solid #2a2a2a; width: 100%;">
+            <button id="submit-toggle" style="margin-top: 8px;">Submit a Song</button>
+        </div>
+
+        <div id="submit-panel" class="hidden">
+            <button id="submit-close" class="close-btn" aria-label="Close">x</button>
+            <p class="filter-note">Missing a song? Submit it here and I'll review it.</p>
+
+            <form id="song-form">
+                <label>
+                    Song Name
+                    <input type="text" id="sub-name" required>
+                </label>
+
+                <label>
+                    Artist
+                    <input type="text" id="sub-artist" required>
+                </label>
+
+                <label>
+                    Newgrounds ID (leave blank if none)
+                    <input type="text" id="sub-ngid">
+                </label>
+
+                <label class="checkbox-row">
+                    <input type="checkbox" id="sub-cf">
+                    Copyright free / free to use
+                </label>
+
+                <button type="submit">Open GitHub Issue →</button>
+            </form>
+
+            <p class="filter-note" style="margin-top: 10px;">
+                Clicking Submit will open a GitHub issue for you. Drag your album cover image
+                into the issue body before posting.
+            </p>
         </div>
 
         <script src="songs.js"></script>
