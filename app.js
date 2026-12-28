@@ -102,12 +102,12 @@ songs.forEach((song, i) => {
     cb.checked = true;
     cb.className = "song-check";
     cb.dataset.index = i;
-    cb.dataset.search = `${song.artist} ${song.name}`.toLowerCase();
+    cb.dataset.search = `${song.name} ${song.artist}`.toLowerCase();
     cb.dataset.ng = song.newgroundsid ? "1" : "";
 
     const ngMark = song.newgroundsid ? " [NG]" : "";
     label.appendChild(cb);
-    label.appendChild(document.createTextNode(`${song.artist} - ${song.name}${ngMark}`));
+    label.appendChild(document.createTextNode(`${song.name} - ${song.artist}${ngMark}`));
     songListEl.appendChild(label);
 });
 

@@ -6,4 +6,5 @@ Need help coming up with ideas for your next geometry dash level? look no furthe
 Contributions are so welcome. Feel free to fork the repo, add your songs onto songs.js, and open a pull request. ill happily merge anything that fits the project!
 
 # To Do:
-- Nothing planned right now, feel free to suggest something!
+- Make it easier to add songs for others
+- Copywrite free filter

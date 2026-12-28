@@ -31,4 +31,9 @@ const songs = [
     { name: "Theory of Everything 2", artist: "dj-Nate", img: "images/songs/theory-of-everything.png", newgroundsid: "790340" },
     { name: "Geometrical Dominator", artist: "Waterflame", img: "images/songs/geometrical-dominator.png", newgroundsid: "641172" },
     { name: "Deadlocked", artist: "F-777", img: "images/songs/deadlocked.png", newgroundsid: "503731" },
+
+    // Custom Levels
+    
 ]
+
+songs.sort((a, b) => a.name.localeCompare(b.name));
