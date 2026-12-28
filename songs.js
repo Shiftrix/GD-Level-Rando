@@ -32,8 +32,7 @@ const songs = [
     { name: "Geometrical Dominator", artist: "Waterflame", img: "images/songs/geometrical-dominator.png", newgroundsid: "641172" },
     { name: "Deadlocked", artist: "F-777", img: "images/songs/deadlocked.png", newgroundsid: "503731" },
 
-    // Custom Levels
-    
+    { name: "Madeleine (ft. Loupe)", artist: "Good Kid", img: "images/songs/madelein.png", newgroundsid: "1380231" },
 ]
 
 songs.sort((a, b) => a.name.localeCompare(b.name));
