@@ -30,12 +30,8 @@ jobs:
           NGID=$(echo "$BODY" | grep -i '^\*\*Newgrounds ID:\*\*' | sed 's/^\*\*Newgrounds ID:\*\*\s*//' | head -1 | xargs)
           CF=$(echo "$BODY" | grep -i '^\*\*Copyright Free:\*\*' | sed 's/^\*\*Copyright Free:\*\*\s*//' | head -1 | xargs)
 
-          # Pull the FIRST github user-attachments asset URL anywhere in the body (handles <img> or markdown)
           IMG_URL=$(echo "$BODY" | grep -oE 'https://github\.com/user-attachments/assets/[a-zA-Z0-9-]+' | head -1)
 
-          # Extract original filename if present in the <img alt="..."> or URL, otherwise default to song slug
-          # If the image was dragged in, GitHub generates a filename like screenshot235253.webp in the alt or URL sometimes
-          # Otherwise, we'll fall back to the song name slug + .png
           IMG_ALT=$(echo "$BODY" | grep -oE '<img[^>]+alt="[^"]+"' | grep -oE 'alt="[^"]+"' | sed 's/alt="//;s/"//' | head -1)
 
           echo "song_name=$SONG_NAME" >> $GITHUB_OUTPUT
@@ -56,8 +52,6 @@ jobs:
         if: steps.parse.outputs.img_url != ''
         id: img
         run: |
-          # Fallback naming: if alt has a file-like name (e.g. screenshot235253.webp), use it.
-          # Otherwise slugify the song name + .png
           SLUG=$(echo "${{ steps.parse.outputs.song_name }}" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]\+/-/g' | sed 's/^-//;s/-$//')
           ALT="${{ steps.parse.outputs.img_alt }}"
           
@@ -74,31 +68,56 @@ jobs:
           ls -la "images/songs/${FILENAME}"
 
       - name: Add song to songs.js
+        env:
+          SONG_NAME: ${{ steps.parse.outputs.song_name }}
+          ARTIST: ${{ steps.parse.outputs.artist }}
+          NGID: ${{ steps.parse.outputs.ngid }}
+          CF: ${{ steps.parse.outputs.cf }}
+          FILENAME: ${{ steps.img.outputs.filename }}
         run: |
-          SONG_NAME="${{ steps.parse.outputs.song_name }}"
-          ARTIST="${{ steps.parse.outputs.artist }}"
-          NGID="${{ steps.parse.outputs.ngid }}"
-          CF="${{ steps.parse.outputs.cf }}"
-          FILENAME="${{ steps.img.outputs.filename }}"
+          python3 - <<'PYEOF'
+          import os, json
 
-          # If no image was provided, fallback to slug + .png anyway (or empty)
-          if [ -z "$FILENAME" ]; then
-            SLUG=$(echo "$SONG_NAME" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]\+/-/g' | sed 's/^-//;s/-$//')
-            FILENAME="${SLUG}.png"
-          fi
+          song = os.environ["SONG_NAME"]
+          artist = os.environ["ARTIST"]
+          ngid = os.environ["NGID"]
+          cf = os.environ["CF"]
+          filename = os.environ.get("FILENAME") or ""
 
-          if [ "$CF" = "Yes" ]; then CF_BOOL="true"; else CF_BOOL="false"; fi
+          if not filename:
+              slug = "".join(c if c.isalnum() else "-" for c in song.lower())
+              slug = "-".join(p for p in slug.split("-") if p)
+              filename = f"{slug}.png"
 
-          LINE="    { name: \"${SONG_NAME}\", artist: \"${ARTIST}\", img: \"images/songs/${FILENAME}\", newgroundsid: \"${NGID}\", copyrightFree: ${CF_BOOL} },"
+          cf_bool = "true" if cf.strip().lower() == "yes" else "false"
 
-          python3 - <<EOF
-          with open("songs.js") as f:
+          # Build the JS line with proper escaping using json.dumps for each string
+          line = (
+              '    { name: '
+              + json.dumps(song)
+              + ', artist: '
+              + json.dumps(artist)
+              + ', img: "images/songs/'
+              + filename
+              + '", newgroundsid: '
+              + json.dumps(ngid)
+              + ', copyrightFree: '
+              + cf_bool
+              + ' },'
+          )
+
+          with open("songs.js", "r") as f:
               content = f.read()
+
+          # Insert before the last ']' (closing of the songs array)
           idx = content.rfind("]")
-          content = content[:idx] + "${LINE}\n" + content[idx:]
+          content = content[:idx] + line + "\n" + content[idx:]
+
           with open("songs.js", "w") as f:
               f.write(content)
-          EOF
+
+          print("Added:", line)
+          PYEOF
 
       - name: Create branch, commit, and PR
         env:
