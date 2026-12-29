@@ -104,6 +104,7 @@ songs.forEach((song, i) => {
     cb.dataset.index = i;
     cb.dataset.search = `${song.name} ${song.artist}`.toLowerCase();
     cb.dataset.ng = song.newgroundsid ? "1" : "";
+    cb.dataset.cf = song.copyrightFree ? "1" : "";
 
     const ngMark = song.newgroundsid ? " [NG]" : "";
     label.appendChild(cb);
@@ -122,12 +123,14 @@ function refreshSongPool() {
 function applyFilters() {
     const term = songSearchEl.value.toLowerCase();
     const ngOnly = ngOnlyToggle.checked;
+    const cfOnly = document.getElementById("cf-only-toggle").checked;
 
     songListEl.querySelectorAll("label").forEach(label => {
         const cb = label.querySelector(".song-check");
         const matchesSearch = cb.dataset.search.includes(term);
         const matchesNG = !ngOnly || cb.dataset.ng === "1";
-        label.style.display = (matchesSearch && matchesNG) ? "" : "none";
+        const matchesCF = !cfOnly || cb.dataset.cf === "1";
+        label.style.display = (matchesSearch && matchesNG && matchesCF) ? "" : "none";
     });
 
     refreshSongPool();
@@ -217,3 +220,5 @@ songForm.addEventListener("submit", (e) => {
 document.getElementById("submit-close").addEventListener("click", () => {
     submitPanel.classList.add("hidden");
 });
+
+document.getElementById("cf-only-toggle").addEventListener("change", applyFilters);

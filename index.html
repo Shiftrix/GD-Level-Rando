@@ -30,10 +30,16 @@
                 <button id="song-deselect-all">Deselect All</button>
             </div>
 
-            <label class="option-wrap">
-                <input type="checkbox" id="ng-only-toggle">
-                Only On Newgrounds
-            </label>
+            <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+                <label class="option-wrap">
+                    <input type="checkbox" id="ng-only-toggle">
+                    Only On Newgrounds
+                </label>
+                <label class="option-wrap">
+                    <input type="checkbox" id="cf-only-toggle">
+                    Only Copyright Free
+                </label>
+            </div>
 
             <div id="song-list" class="song-list"></div>
             <hr style="border: 1px solid #2a2a2a; width: 100%;">
@@ -62,7 +68,7 @@
 
                 <label class="checkbox-row">
                     <input type="checkbox" id="sub-cf">
-                    Copyright free / free to use
+                    Copyright free / free to use (uncheck if u dont know)
                 </label>
 
                 <button type="submit">Open GitHub Issue →</button>

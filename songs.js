@@ -8,7 +8,7 @@ const songs = [
     { name: "Wall", artist: "Good Kid", img: "images/songs/wall.png", newgroundsid: "1478966", copyrightFree: true },
 
     // Without ID
-    { name: "Universal Collapse", artist: "DM DOKURO", img: "images/songs/universal-collapse.png", newgroundsid: "", copyrightFree: true },
+    { name: "Universal Collapse", artist: "DM DOKURO", img: "images/songs/universal-collapse.png", newgroundsid: "793443", copyrightFree: true },
 
     // Main Levels
     { name: "Stereo Madness", artist: "ForeverBound", img: "images/songs/stereo-madness.png", newgroundsid: "500476", copyrightFree: true },
