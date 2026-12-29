@@ -33,6 +33,7 @@ const songs = [
     { name: "Deadlocked", artist: "F-777", img: "images/songs/deadlocked.png", newgroundsid: "503731", copyrightFree: true },
 
     { name: "Madeleine (ft. Loupe)", artist: "Good Kid", img: "images/songs/madelein.png", newgroundsid: "1380231", copyrightFree: true },
+    { name: "Summer", artist: "Good Kid", img: "images/songs/summer.png", newgroundsid: "1303104", copyrightFree: true },
 ]
 
 songs.sort((a, b) => a.name.localeCompare(b.name));
