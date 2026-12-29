@@ -11,7 +11,6 @@ Contributions are so welcome! go into the website, hamburger menu top right, and
 
 
 # My Links
-[My Gaming Channel](https://www.youtube.com/@Shiftrix)
 [My Dev Channel](https://www.youtube.com/@ShiftrixDev)
 
 [My Discord](https://discord.com/invite/fHZBKAEMqz)
