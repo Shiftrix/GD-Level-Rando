@@ -35,6 +35,7 @@ const songs = [
     { name: "Madeleine (ft. Loupe)", artist: "Good Kid", img: "images/songs/madelein.png", newgroundsid: "1380231", copyrightFree: true },
     { name: "Summer", artist: "Good Kid", img: "images/songs/summer.png", newgroundsid: "1303104", copyrightFree: true },
     { name: "Nomu", artist: "Good Kid", img: "images/songs/nomu.png", newgroundsid: "1171563", copyrightFree: true },
+    { name: "Feral Amalgamation", artist: "DM DOKURO", img: "images/songs/feral-amalgamation.png", newgroundsid: "793442", copyrightFree: true },
 ]
 
 songs.sort((a, b) => a.name.localeCompare(b.name));
