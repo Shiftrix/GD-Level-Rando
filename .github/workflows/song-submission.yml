@@ -1,0 +1,139 @@
+name: Process Song Submission
+
+on:
+  issues:
+    types: [opened, labeled]
+
+jobs:
+  process:
+    if: contains(github.event.issue.labels.*.name, 'song-submission') || startsWith(github.event.issue.title, 'Song submission:')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Parse issue body
+        id: parse
+        run: |
+          BODY=$(cat <<'EOF'
+          ${{ github.event.issue.body }}
+          EOF
+          )
+
+          SONG_NAME=$(echo "$BODY" | grep -i '^\*\*Song:\*\*' | sed 's/^\*\*Song:\*\*\s*//' | head -1 | xargs)
+          ARTIST=$(echo "$BODY" | grep -i '^\*\*Artist:\*\*' | sed 's/^\*\*Artist:\*\*\s*//' | head -1 | xargs)
+          NGID=$(echo "$BODY" | grep -i '^\*\*Newgrounds ID:\*\*' | sed 's/^\*\*Newgrounds ID:\*\*\s*//' | head -1 | xargs)
+          CF=$(echo "$BODY" | grep -i '^\*\*Copyright Free:\*\*' | sed 's/^\*\*Copyright Free:\*\*\s*//' | head -1 | xargs)
+
+          # Pull the FIRST github user-attachments asset URL anywhere in the body (handles <img> or markdown)
+          IMG_URL=$(echo "$BODY" | grep -oE 'https://github\.com/user-attachments/assets/[a-zA-Z0-9-]+' | head -1)
+
+          # Extract original filename if present in the <img alt="..."> or URL, otherwise default to song slug
+          # If the image was dragged in, GitHub generates a filename like screenshot235253.webp in the alt or URL sometimes
+          # Otherwise, we'll fall back to the song name slug + .png
+          IMG_ALT=$(echo "$BODY" | grep -oE '<img[^>]+alt="[^"]+"' | grep -oE 'alt="[^"]+"' | sed 's/alt="//;s/"//' | head -1)
+
+          echo "song_name=$SONG_NAME" >> $GITHUB_OUTPUT
+          echo "artist=$ARTIST" >> $GITHUB_OUTPUT
+          echo "ngid=$NGID" >> $GITHUB_OUTPUT
+          echo "cf=$CF" >> $GITHUB_OUTPUT
+          echo "img_url=$IMG_URL" >> $GITHUB_OUTPUT
+          echo "img_alt=$IMG_ALT" >> $GITHUB_OUTPUT
+
+      - name: Validate fields
+        run: |
+          if [ -z "${{ steps.parse.outputs.song_name }}" ] || [ -z "${{ steps.parse.outputs.artist }}" ]; then
+            echo "::error::Missing song name or artist"
+            exit 1
+          fi
+
+      - name: Download image and preserve original filename
+        if: steps.parse.outputs.img_url != ''
+        id: img
+        run: |
+          # Fallback naming: if alt has a file-like name (e.g. screenshot235253.webp), use it.
+          # Otherwise slugify the song name + .png
+          SLUG=$(echo "${{ steps.parse.outputs.song_name }}" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]\+/-/g' | sed 's/^-//;s/-$//')
+          ALT="${{ steps.parse.outputs.img_alt }}"
+          
+          # If alt looks like a filename with an extension, use it, else use slug.png
+          if echo "$ALT" | grep -qE '\.[a-zA-Z0-9]{2,4}$'; then
+            FILENAME=$(echo "$ALT" | tr ' ' '-' | tr '[:upper:]' '[:lower:]')
+          else
+            FILENAME="${SLUG}.png"
+          fi
+
+          mkdir -p images/songs
+          curl -L -o "images/songs/${FILENAME}" "${{ steps.parse.outputs.img_url }}"
+          echo "filename=$FILENAME" >> $GITHUB_OUTPUT
+          ls -la "images/songs/${FILENAME}"
+
+      - name: Add song to songs.js
+        run: |
+          SONG_NAME="${{ steps.parse.outputs.song_name }}"
+          ARTIST="${{ steps.parse.outputs.artist }}"
+          NGID="${{ steps.parse.outputs.ngid }}"
+          CF="${{ steps.parse.outputs.cf }}"
+          FILENAME="${{ steps.img.outputs.filename }}"
+
+          # If no image was provided, fallback to slug + .png anyway (or empty)
+          if [ -z "$FILENAME" ]; then
+            SLUG=$(echo "$SONG_NAME" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]\+/-/g' | sed 's/^-//;s/-$//')
+            FILENAME="${SLUG}.png"
+          fi
+
+          if [ "$CF" = "Yes" ]; then CF_BOOL="true"; else CF_BOOL="false"; fi
+
+          LINE="    { name: \"${SONG_NAME}\", artist: \"${ARTIST}\", img: \"images/songs/${FILENAME}\", newgroundsid: \"${NGID}\", copyrightFree: ${CF_BOOL} },"
+
+          python3 - <<EOF
+          with open("songs.js") as f:
+              content = f.read()
+          idx = content.rfind("]")
+          content = content[:idx] + "${LINE}\n" + content[idx:]
+          with open("songs.js", "w") as f:
+              f.write(content)
+          EOF
+
+      - name: Create branch, commit, and PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCH="song-submission-issue-${{ github.event.issue.number }}"
+          git checkout -b "$BRANCH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add images/songs/ songs.js
+          git commit -m "Add song: ${{ steps.parse.outputs.song_name }} by ${{ steps.parse.outputs.artist }} (closes #${{ github.event.issue.number }})"
+          git push origin "$BRANCH"
+
+          gh pr create \
+            --title "Add song: ${{ steps.parse.outputs.song_name }} by ${{ steps.parse.outputs.artist }}" \
+            --body "Automated PR from issue #${{ github.event.issue.number }}. Review Files Changed and merge." \
+            --base main \
+            --head "$BRANCH"
+
+      - name: Add label if missing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue edit ${{ github.event.issue.number }} --add-label "song-submission" || true
+
+      - name: Comment success
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue comment ${{ github.event.issue.number }} --body "🤖 PR created! Review Files Changed and merge to add the song."
+
+      - name: Comment failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue comment ${{ github.event.issue.number }} --body "⚠️ Automatic processing failed. I'll check it manually — see Actions tab."
